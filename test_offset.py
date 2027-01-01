@@ -218,3 +218,15 @@ def test_horizontal_bins_include_each_complete_overlapping_window(monkeypatch):
     assert fft.make_horiz_bins(list(range(7)), 4, 2, 2) == {
         0: [(0, 0, 0), (1, 0, 1), (2, 1, 0), (3, 1, 1)]
     }
+
+
+@pytest.mark.parametrize("long_first", [True, False])
+def test_fft_uses_a_common_window_for_unequal_durations(tmp_path, long_first):
+    source = to_int16(make_noise(48000, 20))
+    long_file = str(tmp_path / "long.wav")
+    short_file = str(tmp_path / "short.wav")
+    wavfile.write(long_file, 48000, source)
+    wavfile.write(short_file, 48000, source[:6 * 48000])
+    files = (long_file, short_file) if long_first else (short_file, long_file)
+
+    assert fft.align(*files, segment_length=4) == pytest.approx(0)

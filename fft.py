@@ -229,16 +229,15 @@ def align(video1, video2, segment_length=DEFAULT_SEGMENT_LENGTH,
           samples_per_box=DEFAULT_SAMPLES_PER_BOX):
     """
     Main alignment function:
-      1. Determines the duration of the first file and computes a start time so that a
-         segment of segment_length seconds is extracted from the middle of both files.
+      1. Centers a shared segment within the shorter input so both files are
+         sampled at the same point on their timelines.
       2. Extracts the audio segments (as mono WAV at SAMPLE_RATE) from each file.
       3. Passes both segments to compute_delay, which finds the strongest frequency
          peaks, matches them between file1 (reference) and file2, and converts the
          most common time offset (in units of FFT windows) into seconds.
     """
-    # Get durations and compute start times for the middle segment.
-    dur1 = get_duration(video1)
-    start = max((dur1 / 2) - (segment_length / 2), 0)
+    common_duration = min(get_duration(video1), get_duration(video2))
+    start = max((common_duration - segment_length) / 2, 0)
 
     # Separate temporary paths avoid collisions between equal input basenames
     # and leave files in the working directory untouched.
